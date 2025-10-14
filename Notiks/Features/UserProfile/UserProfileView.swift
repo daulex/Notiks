@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct UserProfileView: View {
-    // MARK: - Profile data/state
+    
     @State private var username: String = "Kirill G"
     @State private var email: String = "kirill@example.com"
     @State private var phone: String = "+371 12345678"
@@ -137,7 +137,7 @@ struct UserProfileView: View {
                 .font(.headline)
                 .frame(maxWidth: .infinity, alignment: .leading)
             
-            EventRow(event: nextEvent)
+            EventRow(nextEvent)
                 .padding(.bottom, 8)
             
             HStack(spacing: 20) {
@@ -163,13 +163,11 @@ struct UserProfileView: View {
                 }
             }
         }
-        .padding(.horizontal)
     }
     
     private var searchBar: some View {
         TextField("Search your events...", text: $searchText)
             .textFieldStyle(RoundedBorderTextFieldStyle())
-            .padding(.horizontal)
             .autocapitalization(.none)
             .disableAutocorrection(true)
             .padding(.bottom, 4)
@@ -180,26 +178,20 @@ struct UserProfileView: View {
             Text("Event History")
                 .font(.title3)
                 .bold()
-                .padding(.horizontal)
-            
-            // Group events by year with expandable disclosure groups
             
             ForEach(groupedEventsByYear, id: \.year) { group in
                 DisclosureGroup("\(group.year) (\(group.events.count) events)") {
                     VStack(spacing: 0) {
                         ForEach(group.events) { event in
                             NavigationLink(value: event) {
-                                EventRow(event: event)
+                                EventRow(event)
                             }
                             .buttonStyle(.plain)
-                            Divider()
                         }
                     }
                     .background(Color(UIColor.systemGroupedBackground))
                     .cornerRadius(10)
-                    .padding(.horizontal)
                 }
-                .padding(.horizontal)
             }
         }
     }

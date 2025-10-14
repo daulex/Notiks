@@ -5,13 +5,6 @@
 //  Created by kg on 12/10/2025.
 //
 
-//
-//  EventData.swift
-//  Notiks
-//
-//  Created by kg on 12/10/2025.
-//
-
 import Foundation
 
 struct Attendee: Identifiable {
@@ -49,12 +42,12 @@ extension Event: Hashable {
 
 struct EventData {
     static let sampleAttendees = [
-        Attendee(name: "Alice", avatar: "u1"),
-        Attendee(name: "Bob", avatar: "u2"),
-        Attendee(name: "Carol", avatar: "u3"),
-        Attendee(name: "Dave", avatar: "u4"),
-        Attendee(name: "Eve", avatar: "u5"),
-        Attendee(name: "Frank", avatar: "u6")
+        Attendee(name: "Janina", avatar: "u1"),
+        Attendee(name: "Silvija", avatar: "u2"),
+        Attendee(name: "Aija", avatar: "u3"),
+        Attendee(name: "Mareks", avatar: "u4"),
+        Attendee(name: "Andris", avatar: "u5"),
+        Attendee(name: "Marcis", avatar: "u6")
     ]
 
     static let events: [Event] = [

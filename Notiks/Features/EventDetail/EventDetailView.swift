@@ -78,7 +78,6 @@ struct EventDetailView: View {
                     Text("Location")
                         .font(.headline)
 
-                    // iOS 17+ Map usage with Annotation builder
                     Map(initialPosition: .region(region)) {
                         Annotation("Event Location", coordinate: CLLocationCoordinate2D(latitude: event.latitude, longitude: event.longitude)) {
                             VStack {
@@ -142,7 +141,7 @@ struct EventDetailView: View {
                 .foregroundColor(.white)
                 .cornerRadius(10)
 
-                Spacer(minLength: 30)
+                Spacer(minLength: 60)
             }
             .padding()
         }
