@@ -1,10 +1,3 @@
-//
-//  ProfileOverlay.swift
-//  Notiks
-//
-//  Created by kg on 14/10/2025.
-//
-
 import SwiftUI
 
 struct ProfileOverlay: View {
@@ -39,15 +32,16 @@ struct ProfileOverlay: View {
             }
             .padding(.vertical, 10)
             .padding(.horizontal, 16)
-            .background(BlurView(style: .systemUltraThinMaterial))
-            .clipShape(RoundedRectangle(cornerRadius: 25, style: .continuous))
+            .background(.regularMaterial)
+            .clipShape(RoundedRectangle(cornerRadius: 25, style: .continuous))            
+            .opacity(0.85)
             .opacity(0.85)
             .accessibilityLabel("Profile button, tap to open profile")
+
         }
         .buttonStyle(.plain)
     }
 }
-
 
 #Preview {
     ProfileOverlay(path: .constant(NavigationPath()), showProfileOverlay: .constant(true))

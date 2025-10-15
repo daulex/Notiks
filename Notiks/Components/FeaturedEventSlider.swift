@@ -13,7 +13,7 @@ struct FeaturedEventSlider: View {
                 TabView(selection: $currentIndex) {
                     ForEach(Array(featuredEvents.enumerated()), id: \.element.id) { index, event in
                         ZStack {
-                            LinearGradient(gradient: Gradient(colors: [Color.blue.opacity(0.6), Color.blue.opacity(0.3)]), startPoint: .topLeading, endPoint: .bottomTrailing)
+                            LinearGradient(gradient: Gradient(colors: [.blue.opacity(0.6), .blue.opacity(0.3)]), startPoint: .topLeading, endPoint: .bottomTrailing)
                                 .cornerRadius(16)
                             VStack(alignment: .leading, spacing: 8) {
                                 Text(event.title)

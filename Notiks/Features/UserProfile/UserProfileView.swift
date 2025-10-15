@@ -1,7 +1,17 @@
+//
+//  UserProfileView.swift
+//  Notiks
+//
+//  Created by kg on 12/10/2025.
+//
+
 import SwiftUI
 
 struct UserProfileView: View {
     
+    @Binding var path: NavigationPath
+    
+    // User profile state
     @State private var username: String = "Kirill G"
     @State private var email: String = "kirill@example.com"
     @State private var phone: String = "+371 12345678"
@@ -10,13 +20,13 @@ struct UserProfileView: View {
     @State private var isEditingProfile: Bool = false
     @State private var searchText: String = ""
     
-    // Sample attended events — replace with real user data
+    // Sample attended events, using your existing EventData
     @State private var attendedEvents: [Event] = EventData.events.filter { !$0.isFeatured }
     
     // Group events by year
     private var groupedEventsByYear: [(year: Int, events: [Event])] {
-        Dictionary(grouping: attendedEvents) { event in
-            // Simple parser for year from date string (e.g. "Oct 15, 2025")
+        Dictionary(grouping: filteredAttendedEvents) { event in
+            // Extract year from date string (e.g. "Oct 15, 2025")
             Int(event.date.split(separator: " ").last ?? "") ?? 0
         }
         .sorted { $0.key > $1.key }
@@ -33,19 +43,19 @@ struct UserProfileView: View {
         }
     }
     
-    // Next upcoming event found by earliest date later than today (for demo not live)
+    // Next upcoming event found by earliest date later than today (simple string comparison demo)
     private var nextUpcomingEvent: Event? {
-        attendedEvents.first(where: { $0.date >= "Oct 12, 2025" }) // simple string compare demo
+        attendedEvents.first(where: { $0.date >= "Oct 12, 2025" })
     }
     
     var body: some View {
         ScrollView {
             VStack(spacing: 32) {
                 
-                profileSection
+                profileHeader
                 
                 if let nextEvent = nextUpcomingEvent {
-                    upcomingEventSection(nextEvent: nextEvent)
+                    upcomingEventCard(event: nextEvent)
                 }
                 
                 searchBar
@@ -57,148 +67,221 @@ struct UserProfileView: View {
         }
         .navigationTitle("User Profile")
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $isEditingProfile) {
+            ProfileEditView(
+                username: $username,
+                email: $email,
+                phone: $phone,
+                profileImageName: $profileImageName,
+                isPresented: $isEditingProfile)
+        }
     }
     
-    // MARK: - Components
-    
-    private var profileSection: some View {
-        VStack(spacing: 16) {
+    // MARK: - Profile Header (horizontal compact layout)
+    private var profileHeader: some View {
+        HStack(spacing: 20) {
             Image(profileImageName)
                 .resizable()
                 .scaledToFill()
-                .frame(width: 120, height: 120)
+                .frame(width: 96, height: 96)
                 .clipShape(Circle())
-                .shadow(radius: 6)
                 .overlay(Circle().stroke(Color.accentColor, lineWidth: 2))
+                .shadow(radius: 4)
                 .accessibilityLabel("Profile picture")
-
-            if isEditingProfile {
-                VStack(spacing: 12) {
-                    TextField("Username", text: $username)
-                        .textFieldStyle(RoundedBorderTextFieldStyle())
-                        .autocapitalization(.words)
-                        .disableAutocorrection(true)
-                    TextField("Email", text: $email)
-                        .textFieldStyle(RoundedBorderTextFieldStyle())
-                        .keyboardType(.emailAddress)
-                        .autocapitalization(.none)
-                        .disableAutocorrection(true)
-                    TextField("Phone", text: $phone)
-                        .textFieldStyle(RoundedBorderTextFieldStyle())
-                        .keyboardType(.phonePad)
-                    
-                    Button {
-                        withAnimation { isEditingProfile = false }
-                        // Save profile info to your model/backend here
-                    } label: {
-                        Text("Save Profile")
-                            .bold()
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(Color.green)
-                            .foregroundColor(.white)
-                            .cornerRadius(12)
-                    }
-                }
-            } else {
-                VStack(spacing: 4) {
-                    Text(username)
-                        .font(.title2)
-                        .bold()
-                    Text(email)
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
-                    Text(phone)
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
-                }
+            
+            VStack(alignment: .leading, spacing: 8) {
+                Text(username)
+                    .font(.title2)
+                    .bold()
+                Text(email)
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+                Text(phone)
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
                 
-                Button {
-                    withAnimation { isEditingProfile = true }
-                } label: {
+                Button(action: { isEditingProfile = true }) {
                     Text("Edit Profile")
                         .font(.headline)
                         .frame(maxWidth: .infinity)
-                        .padding()
+                        .padding(8)
                         .background(Color.accentColor)
                         .foregroundColor(.white)
-                        .cornerRadius(12)
+                        .cornerRadius(10)
                 }
+                .buttonStyle(PlainButtonStyle())
+                .frame(maxWidth: 140)
+                .accessibilityHint("Tap to edit your profile information")
             }
+            Spacer()
         }
         .padding()
         .background(Color(UIColor.secondarySystemBackground))
         .cornerRadius(20)
+        .animation(.easeInOut, value: username)
     }
     
-    private func upcomingEventSection(nextEvent: Event) -> some View {
-        VStack(spacing: 12) {
+    // MARK: - Upcoming Event Card with actions
+    private func upcomingEventCard(event: Event) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
             Text("Next Upcoming Event")
                 .font(.headline)
-                .frame(maxWidth: .infinity, alignment: .leading)
             
-            EventRow(nextEvent)
-                .padding(.bottom, 8)
             
-            HStack(spacing: 20) {
-                Button {
-                    // Navigate or register interest logic
-                } label: {
-                    Text("Register")
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .background(Color.blue)
-                        .foregroundColor(.white)
-                        .cornerRadius(10)
-                }
-                
-                Button {
-                    // Trigger share logic
-                } label: {
-                    Text("Share")
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .background(Color.gray.opacity(0.3))
-                        .cornerRadius(10)
-                }
+            
+            NavigationLink(value: event) {
+                EventRow(event)
+                    .background(Color(UIColor.systemBackground))
+                    .cornerRadius(15)
+                    .shadow(color: Color.black.opacity(0.1), radius: 5, x: 0, y: 4)
             }
+            .buttonStyle(PlainButtonStyle())
+
         }
+        .padding()
+        .background(Color(UIColor.secondarySystemBackground))
+        .cornerRadius(20)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Upcoming event section with register and share buttons")
     }
     
+    // MARK: - Search bar for filtering events
     private var searchBar: some View {
         TextField("Search your events...", text: $searchText)
-            .textFieldStyle(RoundedBorderTextFieldStyle())
+            .padding(10)
+            .background(Color(UIColor.systemGray6))
+            .cornerRadius(10)
+            .padding(.horizontal, 4)
+            .accessibilityLabel("Search events")
             .autocapitalization(.none)
             .disableAutocorrection(true)
-            .padding(.bottom, 4)
     }
     
+    // MARK: - Event History Section with grouped expandable years
     private var eventHistorySection: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 20) {
             Text("Event History")
                 .font(.title3)
                 .bold()
             
             ForEach(groupedEventsByYear, id: \.year) { group in
-                DisclosureGroup("\(group.year) (\(group.events.count) events)") {
-                    VStack(spacing: 0) {
-                        ForEach(group.events) { event in
-                            NavigationLink(value: event) {
-                                EventRow(event)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                    .background(Color(UIColor.systemGroupedBackground))
-                    .cornerRadius(10)
-                }
+                ExpandableYearGroup(year: group.year, events: group.events, path: $path)
             }
         }
+        .animation(.easeInOut, value: groupedEventsByYear.map(\.year))
+
     }
 }
 
+
+
+// MARK: - ExpandableYearGroup for event history
+struct ExpandableYearGroup: View {
+    let year: Int
+    let events: [Event]
+    @Binding var path: NavigationPath
+    
+    @State private var isExpanded: Bool = false
+    
+    var body: some View {
+        DisclosureGroup("\(year) (\(events.count) events)", isExpanded: $isExpanded) {
+            VStack(spacing: 8) {
+                ForEach(events) { event in
+                    NavigationLink(value: event) {
+                        EventRow(event)
+                    }
+                    .buttonStyle(PlainButtonStyle())
+                }
+            }
+            .padding(6)
+            .background(Color(UIColor.systemGroupedBackground))
+            .cornerRadius(12)
+        }
+        .accentColor(.accentColor)
+        .font(.headline)
+    }
+}
+
+// MARK: - ProfileEditView presented modally
+struct ProfileEditView: View {
+    @Binding var username: String
+    @Binding var email: String
+    @Binding var phone: String
+    @Binding var profileImageName: String
+    @Binding var isPresented: Bool
+    
+    @State private var tempUsername: String = ""
+    @State private var tempEmail: String = ""
+    @State private var tempPhone: String = ""
+    
+    var body: some View {
+        NavigationView {
+            Form {
+                Section(header: Text("Profile Photo")) {
+                    HStack {
+                        Spacer()
+                        Image(profileImageName)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: 100, height: 100)
+                            .clipShape(Circle())
+                            .shadow(radius: 6)
+                            .overlay(Circle().stroke(Color.accentColor, lineWidth: 2))
+                        Spacer()
+                    }
+                    
+                    Button("Change Photo") {
+                        // Implement photo picker here
+                    }
+                }
+                
+                Section(header: Text("User Info")) {
+                    TextField("Username", text: $tempUsername)
+                        .autocapitalization(.words)
+                        .disableAutocorrection(true)
+                    TextField("Email", text: $tempEmail)
+                        .keyboardType(.emailAddress)
+                        .autocapitalization(.none)
+                        .disableAutocorrection(true)
+                    TextField("Phone", text: $tempPhone)
+                        .keyboardType(.phonePad)
+                }
+            }
+            .navigationTitle("Edit Profile")
+            .navigationBarTitleDisplayMode(.inline)
+            .navigationBarItems(
+                leading: Button("Cancel") {
+                    isPresented = false
+                },
+                trailing: Button("Save") {
+                    saveProfile()
+                    isPresented = false
+                }
+                .disabled(!isValidProfile())
+            )
+            .onAppear {
+                tempUsername = username
+                tempEmail = email
+                tempPhone = phone
+            }
+        }
+    }
+    
+    private func saveProfile() {
+        username = tempUsername
+        email = tempEmail
+        phone = tempPhone
+        // Save the profile photo change here if implemented
+    }
+    
+    private func isValidProfile() -> Bool {
+        !tempUsername.isEmpty && tempEmail.contains("@") && !tempPhone.isEmpty
+    }
+}
+
+// MARK: - Preview
 #Preview {
     NavigationStack {
-        UserProfileView()
+        UserProfileView(path: .constant(NavigationPath()))
     }
 }

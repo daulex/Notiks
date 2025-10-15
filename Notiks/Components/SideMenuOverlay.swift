@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct SideMenuOverlayView: View {
+struct SideMenuOverlay: View {
     @Binding var isOpen: Bool
     let width: CGFloat
     @Binding var currentOffset: CGFloat
@@ -27,7 +27,6 @@ struct SideMenuOverlayView: View {
                     // Additional handling if needed
                 })
                 .frame(width: width)
-                .background(BlurView(style: .systemMaterial))
                 .clipShape(RoundedRectangle(cornerRadius: 20))
                 .shadow(color: Color.black.opacity(0.20), radius: 10, x: 0, y: 5)
                 .offset(x: min(0, max(-width, (isOpen ? 0 : -width) + currentOffset)))
@@ -55,4 +54,13 @@ struct SideMenuOverlayView: View {
             .ignoresSafeArea(edges: .all)
         }
     }
+}
+
+#Preview {
+    SideMenuOverlay(
+        isOpen: .constant(true),
+        width: 350,
+        currentOffset: .constant(0),
+        toggleAction: { }
+    )
 }

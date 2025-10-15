@@ -12,6 +12,7 @@ struct EventDetailView: View {
     let event: Event
 
     @State private var region: MKCoordinateRegion
+    @State private var showingNavigationOptions = false
 
     init(event: Event) {
         self.event = event
@@ -24,6 +25,21 @@ struct EventDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                // Featured Cover Photo if available
+                if let coverPhoto = event.coverPhoto, !coverPhoto.isEmpty {
+                    GeometryReader { geo in
+                        Image(coverPhoto)
+                            .resizable()
+                            .aspectRatio(contentMode: .fill)
+                            .frame(width: geo.size.width, height: 220)
+                            .clipped()
+                            .cornerRadius(12)
+                            .shadow(radius: 4)
+                    }
+                    .frame(height: 220)
+
+                }
+
                 Text(event.title)
                     .font(.largeTitle)
                     .bold()
@@ -48,9 +64,55 @@ struct EventDetailView: View {
                 }
                 .font(.subheadline)
                 .foregroundColor(.secondary)
+                
+                // Address display below location if present and different
+                if let address = event.address, !address.isEmpty && address != event.location {
+                    Text(address)
+                        .font(.subheadline)
+                        .foregroundColor(.secondary.opacity(0.8))
+                }
+
 
                 Text(event.description)
                     .font(.body)
+
+                // Event Photos if any
+                PhotoGallery(photos: event.photos)
+                
+                // Metafields with safe exhaustive handling
+                if !event.metaFields.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(event.metaFields) { field in
+                            Button(action: {
+                                handleMetafieldTap(field)
+                            }) {
+                                HStack(spacing: 10) {
+                                    Image(systemName: sfSymbolName(for: field.type, customLabel: field.customLabel))
+                                        .frame(width: 24, height: 24)
+                                        .foregroundColor(.white)
+
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(displayLabel(for: field))
+                                            .font(.subheadline)
+                                            .foregroundColor(.white.opacity(0.7))
+                                        Text(field.value)
+                                            .lineLimit(1)
+                                            .font(.headline)
+                                            .foregroundColor(.white)
+                                    }
+
+                                    Spacer()
+                                }
+                                .padding()
+                                .background(Color.gray)
+                                .cornerRadius(10)
+                                .shadow(radius: 2)
+                            }
+                            .buttonStyle(PlainButtonStyle())
+                        }
+                    }
+                }
+
 
                 VStack(alignment: .leading) {
                     Text("Attending")
@@ -89,17 +151,16 @@ struct EventDetailView: View {
                                     .fixedSize()
                             }
                         }
-
                     }
                     .frame(height: 220)
                     .cornerRadius(12)
 
-
-
-                    Button(action: openInMaps) {
+                    Button(action: {
+                        showingNavigationOptions = true
+                    }) {
                         HStack {
                             Image(systemName: "car")
-                            Text("Navigate with Waze")
+                            Text("Navigate")
                         }
                         .font(.headline)
                         .padding()
@@ -108,29 +169,15 @@ struct EventDetailView: View {
                         .foregroundColor(.white)
                         .cornerRadius(10)
                     }
-                }
-
-                if event.contactPhone != nil || event.contactEmail != nil || event.website != nil {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Contact")
-                            .font(.headline)
-                        if let phone = event.contactPhone {
-                            Text("Phone: \(phone)")
-                                .font(.subheadline)
-                        }
-                        if let email = event.contactEmail {
-                            Text("Email: \(email)")
-                                .font(.subheadline)
-                        }
-                        if let website = event.website {
-                            Link(destination: website) {
-                                Text("Visit Website")
-                                    .foregroundColor(.blue)
-                            }
-                        }
+                    .actionSheet(isPresented: $showingNavigationOptions) {
+                        ActionSheet(
+                            title: Text("Choose Navigation App"),
+                            buttons: navigationButtons()
+                        )
                     }
                 }
 
+                // Register Interest Button
                 Button("Register Interest") {
                     print("Register interest tapped")
                 }
@@ -145,24 +192,106 @@ struct EventDetailView: View {
             }
             .padding()
         }
-        .navigationTitle("Event Details")
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    func openInMaps() {
+    func navigationButtons() -> [ActionSheet.Button] {
+        var buttons: [ActionSheet.Button] = []
+
         let lat = event.latitude
         let lon = event.longitude
-        let wazeURL = URL(string: "waze://?ll=\(lat),\(lon)&navigate=yes")!
-        let appleMapsURL = URL(string: "http://maps.apple.com/?daddr=\(lat),\(lon)")!
 
+        let wazeURL = URL(string: "waze://?ll=\(lat),\(lon)&navigate=yes")!
         if UIApplication.shared.canOpenURL(wazeURL) {
-            UIApplication.shared.open(wazeURL)
-        } else {
+            buttons.append(.default(Text("Waze")) {
+                UIApplication.shared.open(wazeURL)
+            })
+        }
+
+        buttons.append(.default(Text("Apple Maps")) {
+            let appleMapsURL = URL(string: "http://maps.apple.com/?daddr=\(lat),\(lon)")!
             UIApplication.shared.open(appleMapsURL)
+        })
+
+        let googleMapsURL = URL(string: "comgooglemaps://?daddr=\(lat),\(lon)&directionsmode=driving")!
+        if UIApplication.shared.canOpenURL(googleMapsURL) {
+            buttons.append(.default(Text("Google Maps")) {
+                UIApplication.shared.open(googleMapsURL)
+            })
+        }
+
+        buttons.append(.cancel())
+
+        return buttons
+    }
+
+    func handleMetafieldTap(_ field: MetaField) {
+        switch field.type {
+        case .web:
+            if let url = URL(string: field.value) {
+                UIApplication.shared.open(url)
+            }
+        case .email:
+            if let url = URL(string: "mailto:\(field.value)") {
+                UIApplication.shared.open(url)
+            }
+        case .phone:
+            let allowedCharacters = CharacterSet(charactersIn: "+0123456789")
+            let filtered = String(field.value.unicodeScalars.filter { allowedCharacters.contains($0) })
+            if let url = URL(string: "tel:\(filtered)"), UIApplication.shared.canOpenURL(url) {
+                UIApplication.shared.open(url)
+            }
+        case .ticketLink:
+            // Handle ticket link as a URL opening
+            if let url = URL(string: field.value) {
+                UIApplication.shared.open(url)
+            }
+        case .custom:
+            // If custom value is URL openable, open it; else do nothing
+            if let url = URL(string: field.value), UIApplication.shared.canOpenURL(url) {
+                UIApplication.shared.open(url)
+            }
+        }
+    }
+
+    func displayLabel(for field: MetaField) -> String {
+        switch field.type {
+        case .custom:
+            return field.customLabel ?? "Custom"
+        case .email:
+            return "Email"
+        case .phone:
+            return "Phone"
+        case .web:
+            return "Website"
+        case .ticketLink:
+            return "Ticket Link"
+        }
+    }
+
+    func sfSymbolName(for type: MetaFieldType, customLabel: String?) -> String {
+        switch type {
+        case .phone:
+            return "phone.fill"
+        case .email:
+            return "envelope.fill"
+        case .web:
+            return "globe"
+        case .ticketLink:
+            return "creditcard.fill"
+        case .custom:
+            if let label = customLabel?.lowercased() {
+                if label.contains("instagram") { return "camera.fill" }
+                if label.contains("telegram") { return "paperplane.fill" }
+                if label.contains("facebook") { return "f.square.fill" }
+                if label.contains("whatsapp") { return "message.fill" }
+                if label.contains("twitter") { return "bird.fill" }
+            }
+            return "questionmark.circle"
         }
     }
 }
 
 #Preview {
-    EventDetailView(event: EventData.events[0]) // use sample event for preview
+    EventDetailView(event: EventData.events[0])
 }

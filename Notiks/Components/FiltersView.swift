@@ -16,20 +16,24 @@ struct FiltersView: View {
                 ForEach(filters, id: \.self) { filter in
                     Text(filter)
                         .padding(.vertical, 10)
-                        .padding(.horizontal, 22)
-                        .background(selectedFilter == filter ? Color.blue : Color.gray.opacity(0.3))
+                        .padding(.horizontal)
+                        .background(selectedFilter == filter ? .accentColor : Color.gray.opacity(0.3))
                         .foregroundColor(selectedFilter == filter ? .white : .primary)
                         .cornerRadius(25)
                         .font(.subheadline.bold())
-                        .shadow(color: selectedFilter == filter ? Color.blue.opacity(0.3) : .clear, radius: 5, x: 0, y: 2)
+                        .shadow(color: selectedFilter == filter ? .accentColor.opacity(0.3) : .clear, radius: 5, x: 0, y: 2)
                         .onTapGesture {
                             selectedFilter = filter
                         }
-                        .animation(.easeInOut, value: selectedFilter)
                 }
             }
-            .padding(.horizontal)
+            .padding()
         }
+        .animation(.easeInOut, value: selectedFilter)
         .frame(height: 56)
     }
+}
+
+#Preview {
+    FiltersView(filters: EventData.filters, selectedFilter: .constant("All"))
 }
