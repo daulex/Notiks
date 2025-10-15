@@ -10,6 +10,7 @@ import SwiftUI
 struct UserProfileView: View {
     
     @Binding var path: NavigationPath
+    @EnvironmentObject var router: AppRouter
     
     // User profile state
     @State private var username: String = "Kirill G"
@@ -128,14 +129,12 @@ struct UserProfileView: View {
                 .font(.headline)
             
             
-            
-            NavigationLink(value: event) {
+            Button(action: {
+                router.navigateToEvent(event)
+            }) {
                 EventRow(event)
-                    .background(Color(UIColor.systemBackground))
-                    .cornerRadius(15)
-                    .shadow(color: Color.black.opacity(0.1), radius: 5, x: 0, y: 4)
             }
-            .buttonStyle(PlainButtonStyle())
+
 
         }
         .padding()
@@ -180,6 +179,7 @@ struct ExpandableYearGroup: View {
     let year: Int
     let events: [Event]
     @Binding var path: NavigationPath
+    @EnvironmentObject var router: AppRouter
     
     @State private var isExpanded: Bool = false
     
@@ -187,10 +187,11 @@ struct ExpandableYearGroup: View {
         DisclosureGroup("\(year) (\(events.count) events)", isExpanded: $isExpanded) {
             VStack(spacing: 8) {
                 ForEach(events) { event in
-                    NavigationLink(value: event) {
+                    Button(action: {
+                        router.navigateToEvent(event)
+                    }) {
                         EventRow(event)
                     }
-                    .buttonStyle(PlainButtonStyle())
                 }
             }
             .padding(6)
@@ -283,5 +284,6 @@ struct ProfileEditView: View {
 #Preview {
     NavigationStack {
         UserProfileView(path: .constant(NavigationPath()))
+            .environmentObject(AppRouter())
     }
 }

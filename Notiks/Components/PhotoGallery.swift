@@ -16,8 +16,6 @@ struct PhotoGallery: View {
     var body: some View {
         if let photos = photos, !photos.isEmpty {
             VStack(alignment: .leading) {
-                Text("Photos")
-                    .font(.headline)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 12) {
                         ForEach(Array(photos.enumerated()), id: \.offset) { index, photoName in
@@ -144,10 +142,11 @@ struct FullScreenImageViewer: View {
                 isPresented = false
             }) {
                 Image(systemName: "xmark.circle.fill")
-                    .font(.system(size: 30))
-                    .foregroundColor(.white)
-                    .padding()
+                    .font(.system(size: 20))
             }
+            .buttonStyle(.glass)
+            .padding()
+            
         }
     }
 }

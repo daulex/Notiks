@@ -19,6 +19,8 @@ struct EventList: View {
                     .onTapGesture {
                         path.append(events[index])
                     }
+                    .padding(.horizontal)
+                    .padding(.vertical, 4)
             }
         }
         .padding(.bottom)

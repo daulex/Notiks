@@ -40,6 +40,7 @@ struct EventRow: View {
                 .font(.subheadline)
                 .foregroundColor(.secondary)
                 .lineLimit(3)
+                .multilineTextAlignment(.leading)
         }
         .padding()
         .background(
@@ -47,8 +48,6 @@ struct EventRow: View {
                 .fill(Color(UIColor.systemBackground))
                 .shadow(color: Color.black.opacity(0.05), radius: 3, x: 0, y: 2)
         )
-        .padding(.horizontal)
-        .padding(.vertical, 4)
     }
 }
 #Preview {
